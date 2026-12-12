@@ -7,7 +7,7 @@ interface LogEntry {
   url: string;
   status?: number;
   duration?: number;
-  params?: Record<string, any>;
+  params?: Record<string, unknown>;
 }
 
 export const DebugLog: React.FC = () => {
@@ -27,10 +27,10 @@ export const DebugLog: React.FC = () => {
 
   // Expose the addLog function to the window object for global access
   useEffect(() => {
-    (window as any).addDebugLog = addLog;
+    window.addDebugLog = addLog;
     
     return () => {
-      delete (window as any).addDebugLog;
+      delete window.addDebugLog;
     };
   }, []);
 
@@ -42,7 +42,7 @@ export const DebugLog: React.FC = () => {
     return `${ms.toFixed(2)}ms`;
   };
 
-  const formatParams = (params: Record<string, any>) => {
+  const formatParams = (params: Record<string, unknown>) => {
     return Object.entries(params)
       .map(([key, value]) => {
         // Mask API key if present
