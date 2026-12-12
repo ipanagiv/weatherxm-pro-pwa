@@ -23,10 +23,22 @@ interface WeatherXMResponse {
   stations: WeatherXMStation[];
 }
 
+// Shape of a single forecast entry returned by the WeatherXM forecast API
+export interface ForecastData {
+  timestamp: string;
+  temperature: number;
+  humidity: number;
+  wind_speed: number;
+  wind_direction: number;
+  precipitation: number;
+  pressure: number;
+  solar_radiation: number;
+}
+
 // Function to log API calls to the debug log
-const logApiCall = (method: string, url: string, params?: Record<string, any>) => {
-  if (typeof window !== 'undefined' && (window as any).addDebugLog) {
-    (window as any).addDebugLog({
+const logApiCall = (method: string, url: string, params?: Record<string, unknown>) => {
+  if (typeof window !== 'undefined' && window.addDebugLog) {
+    window.addDebugLog({
       method,
       url,
       params
@@ -92,8 +104,8 @@ export const fetchStations = async (location: Location): Promise<WeatherXMStatio
     const endTime = performance.now();
     
     // Update the log with status and duration
-    if (typeof window !== 'undefined' && (window as any).addDebugLog) {
-      (window as any).addDebugLog({
+    if (typeof window !== 'undefined' && window.addDebugLog) {
+      window.addDebugLog({
         method: 'GET',
         url,
         status: response.status,
@@ -170,8 +182,8 @@ export const fetchWeatherData = async (station: WeatherXMStation): Promise<Weath
     const endTime = performance.now();
     
     // Update the log with status and duration
-    if (typeof window !== 'undefined' && (window as any).addDebugLog) {
-      (window as any).addDebugLog({
+    if (typeof window !== 'undefined' && window.addDebugLog) {
+      window.addDebugLog({
         method: 'GET',
         url,
         status: response.status,
@@ -237,8 +249,8 @@ export const getLocationName = async (location: Location): Promise<string> => {
     const endTime = performance.now();
     
     // Update the log with status and duration
-    if (typeof window !== 'undefined' && (window as any).addDebugLog) {
-      (window as any).addDebugLog({
+    if (typeof window !== 'undefined' && window.addDebugLog) {
+      window.addDebugLog({
         method: 'GET',
         url,
         status: response.status,
@@ -259,7 +271,7 @@ export const getLocationName = async (location: Location): Promise<string> => {
 };
 
 // Function to fetch forecast data for a specific cell
-export const fetchForecast = async (cellIndex: string): Promise<any[]> => {
+export const fetchForecast = async (cellIndex: string): Promise<ForecastData[]> => {
   const { apiKey } = useSettingsStore.getState();
   
   if (!apiKey) {
@@ -283,8 +295,8 @@ export const fetchForecast = async (cellIndex: string): Promise<any[]> => {
     const endTime = performance.now();
     
     // Update the log with status and duration
-    if (typeof window !== 'undefined' && (window as any).addDebugLog) {
-      (window as any).addDebugLog({
+    if (typeof window !== 'undefined' && window.addDebugLog) {
+      window.addDebugLog({
         method: 'GET',
         url,
         status: response.status,
