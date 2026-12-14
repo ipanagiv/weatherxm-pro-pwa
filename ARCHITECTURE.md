@@ -9,7 +9,7 @@ WeatherXM Pro PWA: a single-page client app where a user enters their WeatherXM 
 - React 18 + TypeScript (`tsc -b`), Vite 7, Tailwind CSS 3 (PostCSS), zustand 4 (`persist` -> localStorage)
 - Leaflet + react-leaflet 4 for the map; vite-plugin-pwa for manifest/service worker
 - npm (`package-lock.json`); Node 20+ (CI uses 20)
-- External APIs: `https://pro.weatherxm.com/api/...` (stations by bounds, station latest, cell forecast; needs the user's API key), Nominatim (reverse geocoding and location search), OSM tiles, unpkg (Leaflet marker icons)
+- External APIs: `https://pro.weatherxm.com/api/...` (stations by bounds, station latest, cell forecast; needs the user's API key), Nominatim (reverse geocoding and location search), OSM tiles, unpkg (Leaflet marker icons), OpenWeatherMap condition icons (`https://openweathermap.org/img/wn/...`, used by `WeatherDisplay`)
 
 ## Layout
 ```
@@ -17,8 +17,8 @@ index.html            entry HTML (theme-color, manifest link, inline SW registra
 src/main.tsx          React root
 src/App.tsx           the whole "router": API-key gate, tab state (weather | forecast), page layout
 src/index.css         Tailwind directives only
-src/components/       UI components (one file each) + Map.css (Leaflet fixes)
-src/services/         weatherService.ts: WeatherXM / Nominatim fetches, distance helper
+src/components/       UI components (one file each) + Map.css (Leaflet container sizing, min-height 300px, and z-index fixes)
+src/services/         weatherService.ts: WeatherXM fetches, Nominatim reverse geocoding, distance helper
 src/store/            zustand stores: settingsStore (apiKey), weatherStore (selection, stations, favorites)
 src/types/            weather.ts, global.d.ts (window.addDebugLog)
 public/               manifest.json, sw.js (static, hand-written)
@@ -35,7 +35,7 @@ design/               DESIGN.md + references/
 | New page/view | tab state in `src/App.tsx` + a new component | No router; views are tabs inside `App` |
 | Reusable UI component | `src/components/<Name>.tsx` | Mostly named exports (`WeatherDisplay` is default) |
 | Styles | Tailwind utility classes in the component | Tokens: design/DESIGN.md; Leaflet-only CSS in `src/components/Map.css` |
-| Data access / API calls | `src/services/weatherService.ts` | Key from `useSettingsStore`; calls logged via `window.addDebugLog` |
+| Data access / API calls | `src/services/weatherService.ts` | WeatherXM calls and reverse geocoding; key from `useSettingsStore`; calls logged via `window.addDebugLog`. Exception: `LocationSearch.tsx` fetches Nominatim forward search directly (not logged) |
 | Business logic / state | `src/store/*.ts` | Persisted stores use `persist` with a `name` key |
 | Types | `src/types/` | |
 | Tests | none exist yet | If added: Vitest, `src/**/*.test.ts(x)` |
@@ -44,8 +44,8 @@ design/               DESIGN.md + references/
 - Components: PascalCase `.tsx`, one per file.
 - File size: split a file above ~300 lines (components ~200). `WeatherDisplay.tsx` (~294) and `weatherService.ts` (~316) are at the limit.
 - Styles: Tailwind utilities only; dark mode via `dark:` variants (default `media` strategy, follows OS). No new global CSS files.
-- State: components read zustand stores; services fetch and return data; stores persist API key, favorites and selection.
-- Errors/loading: stores expose `isLoading` / `error`; components render inline red alert boxes. API calls are mirrored into the DebugLog component.
+- State: lives in zustand stores; services fetch and return data. `weatherStore` persists only favorites (`partialize`, key `weather-storage`); `settingsStore` persists the API key (`weatherxm-pro-settings`). Selection and station data are in-memory only.
+- Errors/loading: stores expose `isLoading` / `error`; components render inline red alert boxes. `weatherService` calls are mirrored into the DebugLog component (the direct location-search fetch is not).
 - i18n: none; English strings inline.
 
 ## Commands
